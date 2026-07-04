@@ -15,11 +15,11 @@ const googleCallback = asyncHandler(async (req, res) => {
 
     const { accessToken, refreshToken } = await generateToken(user._id)
 
-    const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
+    // const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
     res.status(200)
-        .cookie("accessToken", accessToken, { httpOnly: true, secure: true , sameSite: "lax", })
-        .cookie("refreshToken", refreshToken, { httpOnly: true, secure: true , sameSite: "lax", })
+        .cookie("accessToken", accessToken, { httpOnly: true, secure: true , sameSite: "none", })
+        .cookie("refreshToken", refreshToken, { httpOnly: true, secure: true , sameSite: "none", })
         .redirect("https://result-dekho-liart.vercel.app/home");
 
 
