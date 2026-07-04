@@ -5,6 +5,7 @@ import uploadOnCloudinary from "../util/cloudinary.js";
 import { apiResponse } from "../util/apiResponse.js";
 import { generateToken } from "../util/generateToken.js";
 import bcrypt from "bcrypt";
+import { Profile } from "../model/profile.model.js";
 
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -26,36 +27,32 @@ const registerUser = asyncHandler(async (req, res) => {
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: 'after',
     },
   );
 
   const { accessToken, refreshToken } = await generateToken(user._id);
 
-  const loggedInUser = await User.findById(user._id).select(
-    "-password -refreshToken",
-  );
+   const userData = await Profile.findOne({
+    studentID: registration.toUpperCase(),
+  }).select("-_id -__v");
 
-  if (!loggedInUser) {
-    throw new apiError(500, "Something went wrong while registering the user");
-  }
-
-  return res
+    return res
     .status(200)
     .cookie("accessToken", accessToken, {
-      httpOnly: true, secure: true , sameSite: "none"
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
     })
     .cookie("refreshToken", refreshToken, {
-      httpOnly: true, secure: true , sameSite: "none"
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
     })
     .json(
       new apiResponse(
         200,
-        {
-          user: loggedInUser,
-          accessToken,
-          refreshToken,
-        },
+        userData || "Info is not present in Database",
         "User logged in Successfully",
       ),
     );

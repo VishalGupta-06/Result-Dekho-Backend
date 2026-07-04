@@ -3,8 +3,8 @@ import fs from 'fs';
 import pdfUse from 'pdf-parse/lib/pdf-parse.js';
 import exceljs from 'exceljs';
 import path from 'path';
-import { Profile } from '../src/model/profile.model.js'
-import { apiError } from '../src/util/apiError.js';
+import { Profile } from '../../model/profile.model.js'
+import { apiError } from '../apiError.js';
 
 function pdfToExcel() {
 

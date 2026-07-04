@@ -8,10 +8,10 @@ import connectDB from "./db/index.js"
 import { app } from "./app.js"
 
 import "./config/passport.js"
-import pdfToExcel from "../admin/pdfToExcel&DB.js"
-import filterPdf from "../admin/filterPdf.js";
-import storeToDatabase from "../admin/exceltoDB.js"
-import filterData from "../admin/filterData.js";
+// import pdfToExcel from "../admin/pdfToExcel&DB.js"
+// import filterPdf from "../admin/filterPdf.js";
+// import storeToDatabase from "../admin/exceltoDB.js"
+// import filterData from "../admin/filterData.js";
 
 const PORT = process.env.PORT || 8000
 

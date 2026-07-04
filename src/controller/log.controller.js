@@ -1,9 +1,9 @@
 import { asyncHandler } from "../util/asyncHandler.js";
-import { apiError } from "../util/apiError.js"
-import { User } from "../model/user.model.js"
+import { apiError } from "../util/apiError.js";
+import { User } from "../model/user.model.js";
 import { apiResponse } from "../util/apiResponse.js";
-import { generateToken } from "../util/generateToken.js"
-
+import { generateToken } from "../util/generateToken.js";
+import { Profile } from "../model/profile.model.js";
 
 const branch = ["pi", "ce", "ec", "cm", "me", "mm", "cs", "ee"];
 const course = ["ug", "pg"];
@@ -31,75 +31,79 @@ const verifyRegistrationNo = (registration) => {
   }
 };
 
-
-
 const userLogIn = asyncHandler(async (req, res) => {
+  const { registration, password } = req.body;
 
-    const { registration, password } = req.body;
+  verifyRegistrationNo(registration);
 
-    verifyRegistrationNo(registration);
+  if (!registration) {
+    throw new apiError(400, "Resgistration is required");
+  }
 
-    if (!registration) {
-        throw new apiError(400, "Resgistration is required")
-    }
+  const user = await User.findOne({ registration });
 
-    const user = await User.findOne({ registration })
+  if (!user) {
+    throw new apiError(404, "User does not exist");
+  }
 
-    if (!user) {
-        throw new apiError(404, "User does not exist")
-    }
+  const isPasswordValid = await user.isPasswordCorrect(password);
 
-    const isPasswordValid = await user.isPasswordCorrect(password)
+  if (!isPasswordValid) {
+    throw new apiError(401, "Invalid Password");
+  }
 
-    if (!isPasswordValid ) {
-        throw new apiError(401, "Invalid Password")
-    }
+  const { accessToken, refreshToken } = await generateToken(user._id);
 
-    const { accessToken, refreshToken } = await generateToken(user._id)
+  const userData = await Profile.findOne({
+    studentID: registration.toUpperCase(),
+  }).select("-_id -__v");
 
-    const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
-
-    return res
-        .status(200)
-        .cookie("accessToken", accessToken, { httpOnly: true, secure: true , sameSite: "none"})
-        .cookie("refreshToken", refreshToken, {httpOnly: true, secure: true , sameSite: "none"})
-        .json(
-            new apiResponse(
-                200,
-                {
-                    user: loggedInUser, accessToken, refreshToken
-                },
-                "User logged in Successfully"
-            )
-        )
-
-})
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    })
+    .cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    })
+    .json(
+      new apiResponse(
+        200,
+        userData || "Info is not present in Database",
+        "User logged in Successfully",
+      ),
+    );
+});
 
 const userLogOut = asyncHandler(async (req, res) => {
-    //chech wheather user is loggedin or not
-    //delete refresh token
+  //chech wheather user is loggedin or not
+  //delete refresh token
 
-    if (!req.user) {
-        throw new apiError(401, "There is some error while verifying")
-    }
+  if (!req.user) {
+    throw new apiError(401, "There is some error while verifying");
+  }
 
-    await User.findByIdAndUpdate(
-        req.user._id,
-        {
-            $unset: {
-                refreshToken: 1
-            }
-        },
-        {
-            new: true
-        }
-    )
+  await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $unset: {
+        refreshToken: 1,
+      },
+    },
+    {
+      returnDocument: "after",
+    },
+  );
 
-    return res
-        .status(200)
-        .clearCookie("accessToken", { httpOnly: true, secure: true })
-        .clearCookie("refreshToken", { httpOnly: true, secure: true })
-        .json(new apiResponse(200, {}, "User is logged out"))
-})
+  return res
+    .status(200)
+    .clearCookie("accessToken", { httpOnly: true, secure: true })
+    .clearCookie("refreshToken", { httpOnly: true, secure: true })
+    .json(new apiResponse(200, {}, "User is logged out"));
+});
 
-export { userLogIn, userLogOut }
+export { userLogIn, userLogOut };
