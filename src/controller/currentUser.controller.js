@@ -7,7 +7,7 @@ const currentUser = asyncHandler(async (req, res) => {
   const stId = req.user;
 
   const info = await Profile.findOne({
-    studentID: stId.registration.toUpperCase(),
+    studentID: stId.registration
   }).select("-_id -__v");
 
   if (!info) {
