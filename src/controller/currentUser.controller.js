@@ -5,6 +5,7 @@ import { apiResponse } from "../util/apiResponse.js";
 const currentUser = asyncHandler(async (req, res) => {
 
   const stId = req.user;
+  console.log(stId);
 
   const info = await Profile.findOne({
     studentID: stId.registration
