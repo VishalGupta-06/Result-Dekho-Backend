@@ -6,7 +6,7 @@ const verifyOTP = asyncHandler(async (req, res) => {
   const { registration, OTPPin } = req.body;
   
   const input = Number(OTPPin.join(""));
-  const user = await OTP.findOne({ registration });
+  const user = await OTP.findOne({ studentID: registration });
 
   if (!user) {
     return res.status(300).json({
@@ -22,7 +22,7 @@ const verifyOTP = asyncHandler(async (req, res) => {
     });
   }
 
-  await OTP.deleteOne({ registration });
+  await OTP.deleteOne({ studentID: registration  });
 
   return res.json({
     success: true,

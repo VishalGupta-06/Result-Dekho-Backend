@@ -1,9 +1,11 @@
 import mongoose from "mongoose";
 
 const otpSchema = new mongoose.Schema({
-  registration: {
+  studentID: {
     type: String,
     required: true,
+     uppercase: true, 
+    trim: true, 
   },
 
   otp: {
@@ -14,7 +16,7 @@ const otpSchema = new mongoose.Schema({
   createdAt: {
     type: Date,
     default: Date.now,
-    expires: 300, // 120 seconds = 2 minutes
+    expires: 300,
   },
 });
 

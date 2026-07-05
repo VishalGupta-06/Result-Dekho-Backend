@@ -20,11 +20,11 @@ const verifyRegistrationNo = (registration) => {
   let roll = Number(registration.slice(8, 11));
 
   if (
-    roll == NaN ||
+    isNaN(roll) ||
     roll > 120 ||
     !branch.includes(brch) ||
     !course.includes(cus) ||
-    year == NaN ||
+    isNaN(year) ||
     !batch.includes(year)
   ) {
     throw new apiError(409, "Please enter valid Registration Number");
@@ -40,7 +40,7 @@ const userLogIn = asyncHandler(async (req, res) => {
     throw new apiError(400, "Resgistration is required");
   }
 
-  const user = await User.findOne({ registration });
+  const user = await User.findOne({ studentID: registration.toUpperCase() });
 
   if (!user) {
     throw new apiError(404, "User does not exist");

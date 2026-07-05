@@ -16,6 +16,8 @@ const subjectSchema = new Schema(
     score: {
       type: String,
       required: true,
+      uppercase: true,
+      trim: true,
     },
   },
   { _id: false },
@@ -42,6 +44,7 @@ const semesterSchema = new Schema(
       type: String,
       required: true,
       trim: true,
+      uppercase: true,
     },
 
     subjects: {
@@ -59,6 +62,8 @@ const userSchema = new Schema(
       required: true,
       unique: true,
       index: true,
+      uppercase: true,
+      trim: true,
     },
 
     name: {
@@ -75,16 +80,22 @@ const userSchema = new Schema(
     branchFullName: {
       type: String,
       required: true,
+      uppercase: true,
+      trim: true,
     },
 
     branch: {
       type: String,
       required: true,
+      uppercase: true,
+      trim: true,
     },
 
     course: {
       type: String,
       required: true,
+      uppercase: true,
+      trim: true,
     },
 
     rollNo: {

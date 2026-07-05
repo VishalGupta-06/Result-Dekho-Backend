@@ -19,7 +19,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
 
   const user = await User.findOneAndUpdate(
-    { registration },
+    { studentID : registration.toUpperCase() },
     {
       $set: {
         password: hashedPassword,

@@ -13,17 +13,17 @@ const googleLogin = (passport) => {
         try {
           if (!profile.emails[0].value.endsWith("@nitjsr.ac.in")) {
             return cb(
-              new Error("Only NIT Jamshedpur emails is allowed"),
+              new Error("Only NIT Jamshedpur emails ID is allowed"),
               null,
             );
           }
 
-          const registration = profile.emails[0].value.slice(0, 11);
-          let user = await User.findOne({ registration });
+          const studentID = profile.emails[0].value.slice(0, 11);
+          let user = await User.findOne({ studentID: studentID.toUpperCase() });
 
           if (!user) {
             await User.findOneAndUpdate(
-              { registration },
+              { studentID: studentID.toUpperCase() },
               {
                 $set: {
                   googleId: profile.id,

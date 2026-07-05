@@ -1,4 +1,5 @@
 import { User } from "../model/user.model.js"
+import { apiError } from "./apiError.js"
 
 const generateToken = async (userId) => {
     try {

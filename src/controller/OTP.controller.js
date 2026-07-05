@@ -39,16 +39,16 @@ const sendOTP = asyncHandler(async (req, res) => {
 
   verifyRegistrationNo(registration);
 
-  const existedUser = await User.findOne({ registration });
+  const existedUser = await User.findOne({ studentID: registration.toUpperCase() });
 
   if (existedUser?.password) {
     throw new apiError(409, "User allready exist");
   }
 
-  const alreadyHaveOTP = await OTP.findOne({ registration });
+  const alreadyHaveOTP = await OTP.findOne({ studentID: registration.toUpperCase() });
 
   if (alreadyHaveOTP) {
-    await OTP.deleteOne({ registration });
+    await OTP.deleteOne({ studentID: registration.toUpperCase() });
   }
 
   const otp = Math.floor(100000 + Math.random() * 900000);
@@ -73,7 +73,7 @@ const sendOTP = asyncHandler(async (req, res) => {
   `,
     });
 
-    await OTP.create({ registration, otp });
+    await OTP.create({ studentID: registration.toUpperCase() , otp });
   };
 
   await sendOtpEmail(emailID, otp, registration);

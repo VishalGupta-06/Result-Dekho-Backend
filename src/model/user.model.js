@@ -4,10 +4,12 @@ import jwt from "jsonwebtoken";
 
 const userSchema = new Schema(
   {
-    registration: {
+    studentID : {
       type: String,
-      // required: true,
+      required: true,
       unique: true,
+      uppercase: true,
+      trim: true,
     },
     password: {
       type: String,
@@ -17,7 +19,7 @@ const userSchema = new Schema(
     },
     googleId: {
       type: String,
-    }
+    },
   },
   { timestamps: true },
 );
@@ -36,7 +38,7 @@ userSchema.methods.generateAccessToken = function () {
   return jwt.sign(
     {
       _id: this._id,
-      registration: this.registration,
+      studentID: this.studentID,
     },
     process.env.ACCESS_TOKEN_SECRET,
     {
