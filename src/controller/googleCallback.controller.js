@@ -20,7 +20,7 @@ const googleCallback = asyncHandler(async (req, res) => {
     res.status(200)
         .cookie("accessToken", accessToken, { httpOnly: true, secure: true , sameSite: "none", })
         .cookie("refreshToken", refreshToken, { httpOnly: true, secure: true , sameSite: "none", })
-        .redirect("https://result-dekho-liart.vercel.app/home");
+        .redirect("https://resultdekho-nitjsr.vercel.app/home");
 
 
 })
