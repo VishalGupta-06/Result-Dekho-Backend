@@ -5,8 +5,16 @@ import { OTP } from "../model/otp.model.js";
 const verifyOTP = asyncHandler(async (req, res) => {
   const { registration, OTPPin } = req.body;
   
+  if (typeof registration !== "string" || !registration.trim() || !Array.isArray(OTPPin)) {
+    return res.status(400).json({
+      success: false,
+      message: "Registration and OTP are required",
+    });
+  }
+
+  const studentID = registration.trim().toUpperCase();
   const input = Number(OTPPin.join(""));
-  const user = await OTP.findOne({ studentID: registration });
+  const user = await OTP.findOne({ studentID });
 
   if (!user) {
     return res.status(300).json({
@@ -22,7 +30,7 @@ const verifyOTP = asyncHandler(async (req, res) => {
     });
   }
 
-  await OTP.deleteOne({ studentID: registration  });
+  await OTP.deleteOne({ studentID });
 
   return res.json({
     success: true,
