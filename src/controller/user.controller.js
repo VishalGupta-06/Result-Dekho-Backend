@@ -11,15 +11,19 @@ import { Profile } from "../model/profile.model.js";
 const registerUser = asyncHandler(async (req, res) => {
   const { registration, password } = req.body;
 
-  if ([registration, password].some((field) => field?.trim() === "")) {
-    throw new apiError(400, "All fields are required");
+  if (typeof registration !== "string" || !registration.trim()) {
+    throw new apiError(400, "Registration is required");
   }
 
+  if (typeof password !== "string" || !password.trim()) {
+    throw new apiError(400, "Password is required");
+  }
+
+  const studentID = registration.trim().toUpperCase();
   const hashedPassword = await bcrypt.hash(password, 10);
 
-
   const user = await User.findOneAndUpdate(
-    { studentID : registration.toUpperCase() },
+    { studentID },
     {
       $set: {
         password: hashedPassword,
@@ -27,14 +31,15 @@ const registerUser = asyncHandler(async (req, res) => {
     },
     {
       upsert: true,
-      returnDocument: 'after',
+      returnDocument: "after",
+      runValidators: true,
     },
   );
 
   const { accessToken, refreshToken } = await generateToken(user._id);
 
    const userData = await Profile.findOne({
-    studentID: registration.toUpperCase(),
+    studentID,
   }).select("-_id -__v");
 
     return res

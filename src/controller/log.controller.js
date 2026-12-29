@@ -34,13 +34,18 @@ const verifyRegistrationNo = (registration) => {
 const userLogIn = asyncHandler(async (req, res) => {
   const { registration, password } = req.body;
 
-  verifyRegistrationNo(registration);
-
-  if (!registration) {
-    throw new apiError(400, "Resgistration is required");
+  if (typeof registration !== "string" || !registration.trim()) {
+    throw new apiError(400, "Registration is required");
   }
 
-  const user = await User.findOne({ studentID: registration.toUpperCase() });
+  if (typeof password !== "string" || !password) {
+    throw new apiError(400, "Password is required");
+  }
+
+  const studentID = registration.trim().toUpperCase();
+  verifyRegistrationNo(studentID);
+
+  const user = await User.findOne({ studentID });
 
   if (!user) {
     throw new apiError(404, "User does not exist");
@@ -55,7 +60,7 @@ const userLogIn = asyncHandler(async (req, res) => {
   const { accessToken, refreshToken } = await generateToken(user._id);
 
   const userData = await Profile.findOne({
-    studentID: registration.toUpperCase(),
+    studentID,
   }).select("-_id -__v");
 
   return res
